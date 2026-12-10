@@ -5,7 +5,7 @@ from flask import Flask, request, jsonify
 app = Flask(__name__)
 
 # ВАЖНО: Вставьте сюда ваш токен от бота "Мой помощник" (вместо кавычек)
-BOT_TOKEN = "ВАШ_ТОКЕН_ЗДЕСЬ"
+BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo "
 
 # ID канала для уведомлений мы впишем сюда чуть позже
 YOUR_CHAT_ID = "ID_КАНАЛА_УВЕДОМЛЕНИЙ"
