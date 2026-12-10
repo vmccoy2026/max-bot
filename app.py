@@ -8,7 +8,7 @@ app = Flask(__name__)
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo "
 
 # ID канала для уведомлений мы впишем сюда чуть позже
-YOUR_CHAT_ID = "ID_КАНАЛА_УВЕДОМЛЕНИЙ"
+YOUR_CHAT_ID = "-81259143206291"
 
 @app.route('/', methods=['GET'])
 def health():
