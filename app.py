@@ -1,0 +1,37 @@
+import os
+import requests
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+# ВАЖНО: Вставьте сюда ваш токен от бота "Мой помощник" (вместо кавычек)
+BOT_TOKEN = "ВАШ_ТОКЕН_ЗДЕСЬ"
+
+# ID канала для уведомлений мы впишем сюда чуть позже
+YOUR_CHAT_ID = "ID_КАНАЛА_УВЕДОМЛЕНИЙ"
+
+@app.route('/', methods=['GET'])
+def health():
+    return "Bot is running", 200
+
+@app.route('/webhook', methods=['POST'])
+def webhook():
+    data = request.json
+    if data.get('update_type') == 'comment_created':
+        message = data.get('message', {})
+        text = message.get('body', {}).get('text', 'Новый комментарий')
+        
+        send_url = f"https://platform-api2.max.ru/messages?chat_id={YOUR_CHAT_ID}"
+        headers = {"Authorization": BOT_TOKEN}
+        payload = {"text": f"💬 Новый комментарий: {text}"}
+        
+        try:
+            requests.post(send_url, headers=headers, json=payload, timeout=5)
+        except Exception as e:
+            print(f"Ошибка: {e}")
+            
+    return jsonify({"status": "ok"}), 200
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 10000))
+    app.run(host='0.0.0.0', port=port)
