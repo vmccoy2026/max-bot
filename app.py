@@ -23,14 +23,21 @@ def webhook():
     data = request.json
     if data.get('update_type') == 'comment_created':
         message = data.get('message', {})
-        text = message.get('body', {}).get('text', 'Новый комментарий')
+        text = message.get('body', {}).get('text', 'Текст отсутствует')
+        
+        # Пытаемся получить имя автора комментария
+        sender = message.get('sender', {})
+        user_name = sender.get('first_name', 'Пользователь')
+        
+        # Формируем спокойный текст с обращением по имени
+        my_text = f"Ачинтья, на вашем канале новый комментарий от {user_name}:\n\n{text}"
         
         send_url = f"https://platform-api2.max.ru/messages?chat_id={YOUR_CHAT_ID}"
         headers = {"Authorization": BOT_TOKEN}
-        payload = {"text": f"💬 Новый комментарий: {text}"}
+        payload = {"text": my_text}
         
         try:
-            # Вот здесь мы добавили verify=False
+            # Отправляем сообщение в MAX
             response = requests.post(send_url, headers=headers, json=payload, timeout=5, verify=False)
             return jsonify({
                 "status": "ok", 
