@@ -1,13 +1,17 @@
+
 import os
 import requests
+import urllib3
 from flask import Flask, request, jsonify
+
+# Отключаем предупреждения о небезопасном соединении
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 app = Flask(__name__)
 
 # ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
-# ID канала для уведомлений
 YOUR_CHAT_ID = "-81259143206291"
 
 @app.route('/', methods=['GET'])
@@ -26,8 +30,8 @@ def webhook():
         payload = {"text": f"💬 Новый комментарий: {text}"}
         
         try:
-            response = requests.post(send_url, headers=headers, json=payload, timeout=5)
-            # Теперь мы возвращаем ответ MAX прямо на сайт ReqBin!
+            # Вот здесь мы добавили verify=False
+            response = requests.post(send_url, headers=headers, json=payload, timeout=5, verify=False)
             return jsonify({
                 "status": "ok", 
                 "max_status": response.status_code, 
