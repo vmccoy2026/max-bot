@@ -4,7 +4,7 @@ import requests
 import urllib3
 from flask import Flask, request, jsonify
 
-# Отключаем предупреждения о небезопасном соединении
+# Отключаем предупреждения о небезопасном соединении (для MAX)
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 app = Flask(__name__)
@@ -12,6 +12,7 @@ app = Flask(__name__)
 # ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
+# ID канала "Уведомления Meu Cerrado", куда приходят сообщения
 YOUR_CHAT_ID = "-82255440942483"
 
 @app.route('/', methods=['GET'])
@@ -25,25 +26,27 @@ def webhook():
         message = data.get('message', {})
         text = message.get('body', {}).get('text', 'Текст отсутствует')
         
-        # Пытаемся получить имя автора комментария
-        sender = message.get('sender', {})
-        user_name = sender.get('name', sender.get('first_name', sender.get('username', 'Пользователь')))
+        # Достаем ID поста и ID канала (где оставили комментарий) для ссылки
+        post_id = message.get('post_id') or data.get('post_id')
+        chat_id = message.get('chat_id') or data.get('chat_id')
         
-        # Формируем спокойный текст с обращением по имени
-        my_text = f"Ачинтья, на вашем канале новый комментарий от {user_name}:\n\n{text}"
+        link_text = ""
+        if post_id and chat_id:
+            # Убираем минус из ID для красивой ссылки
+            clean_chat_id = str(chat_id).replace('-', '')
+            link_text = f"\n\n🔗 Открыть пост: https://max.ru/c/{clean_chat_id}/{post_id}"
+        
+        # Формируем итоговый текст
+        my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}{link_text}"
         
         send_url = f"https://platform-api2.max.ru/messages?chat_id={YOUR_CHAT_ID}"
         headers = {"Authorization": BOT_TOKEN}
         payload = {"text": my_text}
         
         try:
-            # Отправляем сообщение в MAX
+            # Отправляем сообщение
             response = requests.post(send_url, headers=headers, json=payload, timeout=5, verify=False)
-            return jsonify({
-                "status": "ok", 
-                "max_status": response.status_code, 
-                "max_body": response.text
-            }), 200
+            return jsonify({"status": "ok", "max_status": response.status_code}), 200
         except Exception as e:
             return jsonify({"status": "error", "error": str(e)}), 200
             
