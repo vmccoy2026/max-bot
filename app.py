@@ -27,7 +27,7 @@ def webhook():
         
         # Пытаемся получить имя автора комментария
         sender = message.get('sender', {})
-        user_name = sender.get('first_name', 'Пользователь')
+        user_name = sender.get('name', sender.get('first_name', sender.get('username', 'Пользователь')))
         
         # Формируем спокойный текст с обращением по имени
         my_text = f"Ачинтья, на вашем канале новый комментарий от {user_name}:\n\n{text}"
