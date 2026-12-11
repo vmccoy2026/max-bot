@@ -1,15 +1,14 @@
-
 import os
 import requests
 import urllib3
 from flask import Flask, request, jsonify
-import json
 
+# Отключаем предупреждения о небезопасном соединении
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 app = Flask(__name__)
 
-# ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
+# ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ (оставьте кавычки!)
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
 # ID канала "Уведомления Meu Cerrado"
@@ -26,9 +25,15 @@ def webhook():
         message = data.get('message', {})
         text = message.get('body', {}).get('text', 'Текст отсутствует')
         
-        # ОТЛАДКА: выводим все данные, которые прислал MAX
-        raw_data = json.dumps(data, ensure_ascii=False, indent=2)
-        my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}\n\n--- СЫРЫЕ ДАННЫЕ ---\n{raw_data}"
+        # Достаем готовую ссылку на комментарий, которую прислал MAX
+        comment_url = message.get('url', '')
+        
+        link_text = ""
+        if comment_url:
+            link_text = f"\n\n🔗 Открыть: {comment_url}"
+        
+        # Формируем красивый текст
+        my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}{link_text}"
         
         send_url = f"https://platform-api2.max.ru/messages?chat_id={YOUR_CHAT_ID}"
         headers = {"Authorization": BOT_TOKEN}
