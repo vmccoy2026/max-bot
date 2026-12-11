@@ -7,7 +7,7 @@ app = Flask(__name__)
 # ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
-# ID канала для уведомлений (уже вписан правильный)
+# ID канала для уведомлений
 YOUR_CHAT_ID = "-81259143206291"
 
 @app.route('/', methods=['GET'])
@@ -27,11 +27,16 @@ def webhook():
         
         try:
             response = requests.post(send_url, headers=headers, json=payload, timeout=5)
-            print(f"ОТВЕТ ОТ MAX: {response.status_code} - {response.text}")
+            # Теперь мы возвращаем ответ MAX прямо на сайт ReqBin!
+            return jsonify({
+                "status": "ok", 
+                "max_status": response.status_code, 
+                "max_body": response.text
+            }), 200
         except Exception as e:
-            print(f"ОШИБКА: {e}")
+            return jsonify({"status": "error", "error": str(e)}), 200
             
-    return jsonify({"status": "ok"}), 200
+    return jsonify({"status": "ignored"}), 200
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 10000))
