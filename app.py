@@ -3,8 +3,8 @@ import os
 import requests
 import urllib3
 from flask import Flask, request, jsonify
+import json
 
-# Отключаем предупреждения о небезопасном соединении (для MAX)
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 app = Flask(__name__)
@@ -12,7 +12,7 @@ app = Flask(__name__)
 # ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
-# ID канала "Уведомления Meu Cerrado", куда приходят сообщения
+# ID канала "Уведомления Meu Cerrado"
 YOUR_CHAT_ID = "-82255440942483"
 
 @app.route('/', methods=['GET'])
@@ -26,23 +26,20 @@ def webhook():
         message = data.get('message', {})
         text = message.get('body', {}).get('text', 'Текст отсутствует')
         
-        # ВРЕМЕННЫЙ КОД ДЛЯ ОТЛАДКИ
-import json
-raw_data = json.dumps(data, ensure_ascii=False, indent=2)
-my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}\n\n--- СЫРЫЕ ДАННЫЕ ---\n{raw_data}"
+        # ОТЛАДКА: выводим все данные, которые прислал MAX
+        raw_data = json.dumps(data, ensure_ascii=False, indent=2)
+        my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}\n\n--- СЫРЫЕ ДАННЫЕ ---\n{raw_data}"
         
         send_url = f"https://platform-api2.max.ru/messages?chat_id={YOUR_CHAT_ID}"
         headers = {"Authorization": BOT_TOKEN}
         payload = {"text": my_text}
         
         try:
-            # Отправляем сообщение
-            response = requests.post(send_url, headers=headers, json=payload, timeout=5, verify=False)
-            return jsonify({"status": "ok", "max_status": response.status_code}), 200
+            requests.post(send_url, headers=headers, json=payload, timeout=5, verify=False)
         except Exception as e:
-            return jsonify({"status": "error", "error": str(e)}), 200
+            print(f"Error: {e}")
             
-    return jsonify({"status": "ignored"}), 200
+    return jsonify({"status": "ok"}), 200
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 10000))
