@@ -4,10 +4,10 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
-# ВАЖНО: Вставьте сюда ваш токен от бота "Мой помощник" (вместо кавычек)
-BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo "
+# ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
+BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
-# ID канала для уведомлений мы впишем сюда чуть позже
+# ID канала для уведомлений (уже вписан правильный)
 YOUR_CHAT_ID = "-81259143206291"
 
 @app.route('/', methods=['GET'])
@@ -26,10 +26,10 @@ def webhook():
         payload = {"text": f"💬 Новый комментарий: {text}"}
         
         try:
-    response = requests.post(send_url, headers=headers, json=payload, timeout=5)
-    print(f"ОТВЕТ ОТ MAX: {response.status_code} - {response.text}")
-except Exception as e:
-    print(f"ОШИБКА: {e}")
+            response = requests.post(send_url, headers=headers, json=payload, timeout=5)
+            print(f"ОТВЕТ ОТ MAX: {response.status_code} - {response.text}")
+        except Exception as e:
+            print(f"ОШИБКА: {e}")
             
     return jsonify({"status": "ok"}), 200
 
