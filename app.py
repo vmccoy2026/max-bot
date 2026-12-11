@@ -12,7 +12,7 @@ app = Flask(__name__)
 # ВАЖНО: Вставьте ваш токен вместо ВАШ_ТОКЕН_ЗДЕСЬ
 BOT_TOKEN = "f9LHodD0cOLd4SgcadOC5pEqOADNFxRIUSfLfJ2I6HT6RWQ-H6mWMSDxKpp6g4sypiefto6pqttvHYkxYJUo"
 
-YOUR_CHAT_ID = "-81259143206291"
+YOUR_CHAT_ID = "-82255440942483"
 
 @app.route('/', methods=['GET'])
 def health():
