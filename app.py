@@ -26,18 +26,10 @@ def webhook():
         message = data.get('message', {})
         text = message.get('body', {}).get('text', 'Текст отсутствует')
         
-        # Достаем ID поста и ID канала (где оставили комментарий) для ссылки
-        post_id = message.get('post_id') or data.get('post_id')
-        chat_id = message.get('chat_id') or data.get('chat_id')
-        
-        link_text = ""
-        if post_id and chat_id:
-            # Убираем минус из ID для красивой ссылки
-            clean_chat_id = str(chat_id).replace('-', '')
-            link_text = f"\n\n🔗 Открыть пост: https://max.ru/c/{clean_chat_id}/{post_id}"
-        
-        # Формируем итоговый текст
-        my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}{link_text}"
+        # ВРЕМЕННЫЙ КОД ДЛЯ ОТЛАДКИ
+import json
+raw_data = json.dumps(data, ensure_ascii=False, indent=2)
+my_text = f"Ачинтья, на вашем канале новый комментарий:\n\n{text}\n\n--- СЫРЫЕ ДАННЫЕ ---\n{raw_data}"
         
         send_url = f"https://platform-api2.max.ru/messages?chat_id={YOUR_CHAT_ID}"
         headers = {"Authorization": BOT_TOKEN}
